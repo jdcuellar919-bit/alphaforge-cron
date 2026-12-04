@@ -67,8 +67,12 @@ jobs:
       - name: Generate the shared Daily Brief before the open
         # always(): the refresh step now fails when a section fails; the brief must still be written
         if: always() && github.event.schedule == '15 12 * * 1-5'
+        env:
+          ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
         run: |
+          [ -n "$ADMIN_KEY" ] || { echo "ADMIN_KEY secret not set: skipping the Daily Brief"; exit 0; }
           curl --fail --silent --show-error --retry 4 --retry-all-errors --max-time 180 \
             -H 'User-Agent: AlphaForge-Cron/1.0' \
+            -H "Authorization: $ADMIN_KEY" \
             https://alphaforgeresearch.onrender.com/brief > /tmp/daily-brief.json
           python -c "import json; d=json.load(open('/tmp/daily-brief.json')); assert d.get('text') and d.get('date')"

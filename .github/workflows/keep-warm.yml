@@ -19,9 +19,12 @@ jobs:
     steps:
       - name: Warm execution-desk radar caches
         continue-on-error: true
+        env:
+          ADMIN_KEY: ${{ secrets.ADMIN_KEY }}   # the reads need a sign-in while the site is offline
         run: |
           for path in options/radar longterm/radar "swing/radar?universe=prime"; do
             curl -s -o /dev/null -w "warm $path → %{http_code} in %{time_total}s\n" \
+              -H "Authorization: $ADMIN_KEY" \
               --max-time 120 "https://alphaforgeresearch.onrender.com/$path" || true
           done
       - name: Ping /ping
@@ -34,7 +37,11 @@ jobs:
           done
           echo "backend did not return 200 after 3 tries (may be a cold boot in progress)"
       - name: Warm zero-cost execution snapshot
+        env:
+          ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
         run: |
+          [ -n "$ADMIN_KEY" ] || { echo "ADMIN_KEY secret not set: skipping the warm-up"; exit 0; }
           curl --fail --silent --show-error --max-time 90 \
+            -H "Authorization: $ADMIN_KEY" \
             'https://alphaforgeresearch.onrender.com/swing/radar?universe=prime' \
             > /dev/null
