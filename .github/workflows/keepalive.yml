@@ -1,10 +1,11 @@
 name: Keep schedules alive
 # GitHub turns off scheduled workflows after 60 days with no commits in a
 # public repo. That froze all AlphaForge market data around 2026-11-13.
-# A tiny commit each month keeps the repo active so the schedules stay on.
+# A tiny commit each week keeps the repo active so the schedules stay on
+# (monthly left no room: one dropped run and the 60 days were up).
 on:
   schedule:
-    - cron: '0 6 1 * *'
+    - cron: '0 6 * * 1'
   workflow_dispatch:
 permissions:
   contents: write
