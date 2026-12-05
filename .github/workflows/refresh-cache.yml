@@ -28,6 +28,13 @@ on:
         required: false
         default: 'movers growth'
 
+# One run at a time: two refreshes starve each other on the free Polygon quota
+# (that corrupted the Prime scan on 2026-12-04). A run that arrives while one is
+# going waits; the PC timer (~/.claude/brain/alphaforge_refresh.py) also waits.
+concurrency:
+  group: refresh-cache
+  cancel-in-progress: false
+
 jobs:
   refresh:
     runs-on: ubuntu-latest
